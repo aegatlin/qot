@@ -9,13 +9,14 @@ import UniformTypeIdentifiers
 struct SettingsView: View {
     let model: AppModel
     let shortcut: ShortcutModel
+    @Bindable var navigation: MacNavigation
 
     var body: some View {
-        TabView {
-            Tab("General", systemImage: "gearshape") {
+        TabView(selection: $navigation.settingsTab) {
+            Tab("General", systemImage: "gearshape", value: MacNavigation.SettingsTab.general) {
                 GeneralSettings(shortcut: shortcut)
             }
-            Tab("Account", systemImage: "person.crop.circle") {
+            Tab("Account", systemImage: "person.crop.circle", value: MacNavigation.SettingsTab.account) {
                 if let session = model.session {
                     SignedInSettings(model: model, session: session)
                 } else {

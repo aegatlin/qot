@@ -88,7 +88,7 @@ struct MainView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            SidebarStatus(model: model)
+            SidebarStatus(model: model, navigation: navigation)
         }
     }
 
@@ -125,13 +125,26 @@ struct MainView: View {
 /// Under the list: how many notes, and whether they've reached the server.
 struct SidebarStatus: View {
     let model: AppModel
+    let navigation: MacNavigation
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
-        Text([count, detail].compactMap { $0 }.joined(separator: " · "))
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 6)
+        VStack(spacing: 4) {
+            Text([count, detail].compactMap { $0 }.joined(separator: " · "))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            // Signed out, the way in is here and not only in Settings.
+            if model.session == nil {
+                Button("Sign In…") {
+                    navigation.settingsTab = .account
+                    openSettings()
+                }
+                .buttonStyle(.link)
+                .font(.caption)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 6)
     }
 
     private var count: String {

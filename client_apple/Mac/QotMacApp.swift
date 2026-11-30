@@ -22,7 +22,7 @@ struct QotMacApp: App {
         }
 
         Settings {
-            SettingsView(model: app.model, shortcut: app.shortcut)
+            SettingsView(model: app.model, shortcut: app.shortcut, navigation: app.navigation)
         }
     }
 }
@@ -76,7 +76,14 @@ final class MacNavigation {
         case note(String)
     }
 
+    enum SettingsTab: Hashable {
+        case general
+        case account
+    }
+
     var pending: Route?
+    /// The Settings tab showing; "Sign In…" under the list sets it.
+    var settingsTab = SettingsTab.general
 }
 
 /// File > New Note and Quick Capture, and Sync Now.
