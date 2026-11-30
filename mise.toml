@@ -13,7 +13,7 @@
 # CLI ones included, refuse to run without the server's secrets.
 
 [tools]
-rust = { version = "1.98.1", components = "clippy,rustfmt", targets = "aarch64-apple-ios,aarch64-apple-ios-sim,wasm32-unknown-unknown" }
+rust = { version = "1.98.1", components = "clippy,rustfmt", targets = "aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-darwin,wasm32-unknown-unknown" }
 erlang = "29.1.2"
 elixir = "1.20.5-otp-29"
 # Builds and publishes CLI releases (`dist`); .github/workflows/cli-release.yml
@@ -37,13 +37,15 @@ dir = "server_web"
 run = "mix test"
 
 [tasks."test:apple"]
-description = "Test QotKit (Swift, against the Rust core) and build the iOS app; skipped off macOS"
+description = "Test QotKit (Swift, against the Rust core) and build the iOS and Mac apps; skipped off macOS"
 run = """
 if [ "$(uname)" != Darwin ]; then echo "test:apple skipped: needs macOS and Xcode"; exit 0; fi
 scripts/build-apple-core
 (cd client_apple/QotKit && swift test)
 xcodebuild -quiet -project client_apple/Qot.xcodeproj -scheme Qot \
   -destination 'generic/platform=iOS Simulator' -derivedDataPath target/xcode build
+xcodebuild -quiet -project client_apple/Qot.xcodeproj -scheme QotMac \
+  -destination 'platform=macOS' -derivedDataPath target/xcode build CODE_SIGNING_ALLOWED=NO
 """
 
 [tasks."test:wasm"]

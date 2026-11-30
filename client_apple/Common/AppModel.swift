@@ -3,9 +3,10 @@ import Observation
 import QotKit
 import WidgetKit
 
-/// The app's state over QotKit. Every action saves locally first and then
-/// syncs in the background: capture never waits on the network. Errors from
-/// actions are shown; sync problems are shown quietly and retried.
+/// The app's state over QotKit, for the iPhone app and the Mac app. Every
+/// action saves locally first and then syncs in the background: capture
+/// never waits on the network. Errors from actions are shown; sync problems
+/// are shown quietly and retried.
 @MainActor @Observable
 final class AppModel {
     private let store: NoteStore?
@@ -18,8 +19,10 @@ final class AppModel {
     private(set) var syncProblem: String?
     var error: String?
 
-    /// Voice memos: the list's record button, and what it shows meanwhile.
-    let recorder = MemoRecorder.shared
+    #if os(iOS)
+        /// Voice memos: the list's record button, and what it shows meanwhile.
+        let recorder = MemoRecorder.shared
+    #endif
 
     private var syncAgain = false
     private var live: LiveNudges?
@@ -163,14 +166,17 @@ final class AppModel {
         } while syncAgain
     }
 
-    /// While the app is in front: sync, and listen for the server's nudges.
+    /// While the app is in front (on the Mac: while it runs): sync, and
+    /// listen for the server's nudges.
     func becameActive() {
-        // A recording started outside the app (Control Center, Siri) that
-        // failed could say so nowhere: say it now.
-        if let failure = MemoRecording.lastFailure {
-            MemoRecording.lastFailure = nil
-            recorder.problem = failure
-        }
+        #if os(iOS)
+            // A recording started outside the app (Control Center, Siri) that
+            // failed could say so nowhere: say it now.
+            if let failure = MemoRecording.lastFailure {
+                MemoRecording.lastFailure = nil
+                recorder.problem = failure
+            }
+        #endif
         syncInBackground()
         guard live == nil, session != nil, let credentials = account?.credentialStore else { return }
         live = LiveNudges(credentials: credentials) { [weak self] in

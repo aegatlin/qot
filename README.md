@@ -11,7 +11,7 @@ other devices by the time you look, even if you took it offline.
 | `core_wasm/` | `qot_wasm`: `qot_core` for the browser through wasm-bindgen | Rust |
 | `core_nif/` | `qot_core` for the server (Elixir, Rustler) | Rust |
 | `client_cli/` | `qot`, the command-line client (`qot get milk`) | Rust |
-| `client_apple/` | The iPhone app, its widgets and the Watch app (Mac later), plus `QotKit`, the Swift package they share | Swift, SwiftUI |
+| `client_apple/` | The iPhone app, its widgets, the Watch app and the Mac app, plus `QotKit`, the Swift package they share | Swift, SwiftUI |
 | `client_web/` | The web app (`app.quantumofthought.com`) | TypeScript, Preact, `qot_core` as WASM |
 | `site_web/` | The website (`www.quantumofthought.com`) | Astro, static |
 | `server_web/` | Accounts, auth and note sync | Elixir, Phoenix, Postgres |
@@ -48,11 +48,13 @@ cargo run -p qot_cli -- login you@example.com --server http://localhost:4000   #
 cargo run -p qot_cli -- get milk
 ```
 
-The iOS app (macOS with Xcode): `mise run xcode` builds the Rust core for
-Apple and opens `client_apple/Qot.xcodeproj`; run the `Qot` scheme. Rerun
-`mise run build:apple-core` after changing Rust. The simulator needs no
-signing team; for your own device, set `DEVELOPMENT_TEAM` in
-`client_apple/Config/Local.xcconfig` (gitignored).
+The iOS and Mac apps (macOS with Xcode): `mise run xcode` builds the Rust
+core for Apple and opens `client_apple/Qot.xcodeproj`; run the `Qot` scheme
+(iPhone) or `QotMac` (Mac). Rerun `mise run build:apple-core` after changing
+Rust. The simulator needs no signing team; for your own device, set
+`DEVELOPMENT_TEAM` in `client_apple/Config/Local.xcconfig` (gitignored). The
+Mac app also builds unsigned (`CODE_SIGNING_ALLOWED=NO`), keeping its notes
+in its own folder, but can't sign in that way.
 
 ## Roadmap
 

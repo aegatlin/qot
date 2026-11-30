@@ -128,4 +128,11 @@ private func api(_ server: FakeServer) -> ServerAPI {
             ServerAPI.userAgent(appVersion: "0.1.0", osName: "iOS", osVersion: "26.1", model: "iPhone18,1")
                 == "qot-ios/0.1.0 (iOS 26.1; iPhone18,1)")
     }
+
+    @Test func theMacAppNamesItself() {
+        #expect(
+            ServerAPI.userAgent(
+                client: "mac", appVersion: "0.1.0", osName: "macOS", osVersion: "26.1", model: "Mac16,1")
+                == "qot-mac/0.1.0 (macOS 26.1; Mac16,1)")
+    }
 }

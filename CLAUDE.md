@@ -9,10 +9,11 @@ milk` in a terminal; the Action button, a Control Center control, Siri or a
 voice memo on iOS). Notes taken offline must be on your other devices by the
 time you look, without opening the app.
 
-Clients, in priority order: the CLI, then the PWA (`app.`), then iOS; a Mac
-app next. The PWA comes early for onboarding: sign in once from the CLI and
-land on the PWA already signed in, watching notes typed in the terminal
-appear there. The website (`www.`: install every client, privacy policy,
+Clients, in priority order: the CLI, then the PWA (`app.`), then iOS, then
+the Mac app (built, #73; not yet run signed or on TestFlight). The PWA
+comes early for onboarding: sign in once from the CLI and land on the PWA
+already signed in, watching notes typed in the terminal appear there. The
+website (`www.`: install every client, privacy policy,
 terms, support) comes after the PWA and before iOS reaches the App Store.
 
 The current goal is dogfooding (the developer and a few friends using it
@@ -411,16 +412,31 @@ the rules the CLI is tested with:
 - `scripts/build-apple-core` (`mise run build:apple-core`) compiles
   `qot_ffi` for iPhone, simulator and Mac, generates the Swift bindings with
   UniFFI and puts both in `QotKit/` (gitignored). Rerun it after any Rust
-  change.
+  change. `--release` also builds for Intel Macs and joins the two with
+  `lipo`, since Xcode archives the Mac app for both architectures; a debug
+  build has this Mac's only.
 - **`Qot.xcodeproj` is committed and is the source of truth**, edited in
   Xcode or through the Xcode MCP tools, not by hand in the pbxproj
   (`docs/records/2026-11-08-apple-native-project.md`). Targets use
   synchronized folders, so adding a file doesn't touch the project. The
-  `Qot` scheme is shared and archives. Signing: `Config/Signing.xcconfig`
-  sets the team; a gitignored `Config/Local.xcconfig` overrides it. New
-  targets (Mac, more extensions) come from File > New Target.
+  `Qot` (iPhone) and `QotMac` (Mac) schemes are shared and archive. Signing:
+  `Config/Signing.xcconfig` sets the team; a gitignored
+  `Config/Local.xcconfig` overrides it. New targets (more extensions) come
+  from File > New Target (`XcodeNewTarget`). The MCP tools can't give a
+  target a package product or a folder, or prune a template's settings:
+  for the Mac target those lines were edited in the pbxproj (2026-11-30),
+  with Xcode closed and both apps built after.
+- **Folders**: `App/` is the iPhone app, `Mac/` the Mac app, and `Common/`
+  is compiled into both (`AppModel`, the attachment views and player,
+  `NoteRow`, `AddNoteIntent`, the sign-in helpers in `SignIn.swift`), with
+  `#if os(iOS)` around the little that differs. `Shared/` goes into the
+  iPhone app, the widget extension and the Mac app, which leaves out
+  `MemoRecording.swift` (a membership exception).
 - **Xcode Cloud** builds for TestFlight on pushes to `main`, and is how
-  iOS releases are made (no `ios/v*` tags or Actions uploads). Its start
+  iOS releases are made (no `ios/v*` tags or Actions uploads). Its
+  workflow archives iOS; **the Mac needs a second Archive action (macOS)
+  in that workflow and the macOS platform added to the app in App Store
+  Connect, both by a person, not done yet** (#73). Its start
   condition is "any file in `client_apple/`, `core/` or `core_ffi/`", and
   a push of several commits started no build when only an earlier commit
   touched them (2026-11-19: `54d9699` got none), so check that a build of
@@ -502,8 +518,8 @@ the rules the CLI is tested with:
   background mode and `NSSupportsLiveActivities`. The upload is the
   ordinary sync, not a background `URLSession` (#103). Export notes
   doesn't include the audio files (#104).
-- **The store is in the App Group** (`AppGroup.store()`: `<group
-  container>/qot/`), in the CLI's layout (`notes/<id>.note`, `sync.json`,
+- **The store is in the App Group** on the iPhone (`AppGroup.store()`:
+  `<group container>/qot/`), in the CLI's layout (`notes/<id>.note`, `sync.json`,
   `blobs/<id>`), so intents and widgets share it; notes from the app's old Application
   Support store are merged in on launch. Every process may write: note
   read-modify-writes hold `store.lock` and save by merging with what is on
@@ -514,7 +530,7 @@ the rules the CLI is tested with:
   first line), search, swipe to delete, compose in the bottom toolbar; the
   editor saves as you type (`NoteStore.update`, sync after a pause) and
   discards a note left empty. HIG controls only.
-- **Capture surfaces**: `AddNoteIntent` (app target; Siri phrases in
+- **Capture surfaces**: `AddNoteIntent` (`Common/`; Siri phrases in
   `QotShortcuts`, also Shortcuts, the Action button and Spotlight) saves
   through `Capture` (QotKit: save, then a sync bounded to 3 s) without
   opening the app. `Shared/` is compiled into the app and the `QotWidgets`
@@ -545,7 +561,7 @@ the rules the CLI is tested with:
   `App/Qot.entitlements`) before Xcode Cloud can export.
 - **App icon**: `AppIcon.icon` (Icon Composer: one icon for every Apple
   platform; layers are SVGs, the PWA's icon split into ring and dot). Each
-  target folder carries its own copy (`App/`, `Watch/`, later the Mac);
+  target folder carries its own copy (`App/`, `Watch/`, `Mac/`);
   keep them identical. Edit in Icon Composer, then copy it over the others.
 - **Export compliance**: `App/Info.plist` sets
   `ITSAppUsesNonExemptEncryption` to `NO` (only HTTPS and the Keychain, both
@@ -555,9 +571,50 @@ the rules the CLI is tested with:
   in Swift, not Rust. Automerge comes through `qot_ffi`, never
   automerge-swift: the rules live once, in `qot_core`
   (`docs/records/2026-11-08-why-not-automerge-swift.md`).
-- `mise run test:apple` needs macOS and Xcode; elsewhere it reports itself
+- `mise run test:apple` (QotKit's tests, an iOS simulator build and an
+  unsigned Mac build) needs macOS and Xcode; elsewhere it reports itself
   skipped. CI runs it on macOS only when Apple or Rust paths change
   (`.github/workflows/apple.yml`).
+- **The Mac app** (`QotMac`, #73; why it is built and shipped this way:
+  `docs/records/2026-11-30-mac-app-and-desktop-distribution.md`): a native
+  target with the iPhone app's bundle id (`llc.abstractsyntax.qot`, so it
+  is the macOS platform of the same App Store Connect app), sandboxed,
+  macOS 26, universal. In `Mac/`:
+  - `QotMacApp`: a `Window`, a `MenuBarExtra` (the app keeps running with
+    its window closed) and `Settings`. `AppDelegate` owns the model, which
+    syncs at launch, on activation and on wake and listens for nudges for
+    as long as the app runs.
+  - `MainView` (list and editor side by side, `NoteList`'s rules) and
+    `MacNoteEditor` (the iPhone editor's rules: saves as you type, an
+    emptied note is discarded, a synced edit is taken unless there is
+    unsaved typing).
+  - `CapturePanel`: quick capture, a panel that floats over the app in
+    front and takes the keyboard without activating qot. Return saves and
+    syncs; Esc or clicking away closes it and keeps what was typed.
+  - `HotKey`: the shortcut that opens it from any app, a Carbon hot key
+    (works in the sandbox, needs no Accessibility permission). ⌃⌥N until
+    changed or turned off in Settings; the rules are `KeyCombo` in QotKit
+    (`KeyComboTests`), kept in the app's `UserDefaults`.
+  - `SettingsView`: the shortcut and "Open qot at login" (`SMAppService`);
+    the account (Sign in with Apple, the email sign-in, sync, export, sign
+    out, delete account).
+  - `MacShortcuts`: `AddNoteIntent`, and `OpenCaptureIntent`, which opens
+    the panel. No widgets, Services entry or share extension yet (#120).
+
+  It plays recordings and doesn't record (#119). Its store is the App
+  Group container on the Mac (`~/Library/Group Containers/<group>/qot`),
+  its session in the app's own keychain group (`AppGroup.credentials()`),
+  until an extension needs it. **The Mac app and the CLI on one Mac are
+  two devices** that sync; they share no store. Requests send `User-Agent:
+  qot-mac/<version> (macOS <version>; <model>)`. An unsigned build
+  (`CODE_SIGNING_ALLOWED=NO`: what `test:apple` and CI build) may not use
+  the group, so `AppGroup.storeDirectory` gives it `~/Library/Application
+  Support/llc.abstractsyntax.qot/` (`AppGroupTests`), and it can't sign
+  in (no Keychain). **Checked unsigned only** (2026-11-30: window, editor,
+  quick capture, the shortcut, Settings): the group container, the
+  Keychain, Sign in with Apple and sync inside a signed build are not
+  verified, and #73 stays open until they are. A signed local run needs
+  this Mac registered as a device on the developer account.
 - **The Watch** (`QotWatch`, `llc.abstractsyntax.qot.watchkitapp`, embedded
   in the iOS app) doesn't link `qot_core` in v1 (arm64_32 is a Tier 3 Rust
   target): it sends `{id, text}` to the iPhone with WatchConnectivity

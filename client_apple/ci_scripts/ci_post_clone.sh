@@ -12,7 +12,7 @@ rust=$(sed -n 's/^rust = { version = "\([^"]*\)".*/\1/p' mise.toml)
 
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y \
   --profile minimal --default-toolchain "$rust" \
-  --target aarch64-apple-ios --target aarch64-apple-ios-sim
+  --target aarch64-apple-ios --target aarch64-apple-ios-sim --target x86_64-apple-darwin
 . "${CARGO_HOME:-$HOME/.cargo}/env"
 
 scripts/build-apple-core --release

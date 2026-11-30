@@ -108,11 +108,11 @@ public struct ServerAPI: SyncAPI {
     }
 
     /// `qot-ios/<version> (iOS <version>; <model>)`, so the server can tell
-    /// which client versions are still in use.
-    public static func userAgent(appVersion: String, osName: String, osVersion: String, model: String)
-        -> String
-    {
-        "qot-ios/\(appVersion) (\(osName) \(osVersion); \(model))"
+    /// which client versions are still in use. The Mac app is `qot-mac`.
+    public static func userAgent(
+        client: String = "ios", appVersion: String, osName: String, osVersion: String, model: String
+    ) -> String {
+        "qot-\(client)/\(appVersion) (\(osName) \(osVersion); \(model))"
     }
 
     // MARK: - Sign-in

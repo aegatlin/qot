@@ -1,5 +1,4 @@
 import AuthenticationServices
-import CryptoKit
 import QotKit
 import SwiftUI
 
@@ -205,13 +204,7 @@ private struct SignInView: View {
         .onDisappear { waiting?.cancel() }
     }
 
-    private var serverURL: URL? {
-        switch server {
-        case .production: ServerLabel.productionURL
-        case .staging: URL(string: "https://staging-api.quantumofthought.com")
-        case .custom: URL(string: customServer)
-        }
-    }
+    private var serverURL: URL? { server.url(custom: customServer) }
 
     private func start() {
         guard let url = serverURL, email.contains("@") else { return }
@@ -238,9 +231,9 @@ private struct SignInView: View {
     }
 
     private func appleRequest(_ request: ASAuthorizationAppleIDRequest) {
-        nonce = Self.randomNonce()
+        nonce = AppleSignIn.randomNonce()
         request.requestedScopes = [.email]
-        request.nonce = Self.sha256(nonce)
+        request.nonce = AppleSignIn.sha256(nonce)
     }
 
     private func appleDone(_ result: Result<ASAuthorization, Error>) {
@@ -251,22 +244,17 @@ private struct SignInView: View {
         case .failure(let error):
             problem = error.localizedDescription
         case .success(let authorization):
-            guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
-                let tokenData = credential.identityToken,
-                let token = String(data: tokenData, encoding: .utf8),
-                let url = serverURL
-            else {
+            guard let apple = AppleSignIn.token(from: authorization), let url = serverURL else {
                 problem = "Apple didn't return a sign-in token. Try again."
                 return
             }
-            // Lets the server revoke Sign in with Apple if the account is deleted.
-            let code = credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) }
             working = true
             Task {
                 defer { working = false }
                 do {
                     try await model.signInWithApple(
-                        identityToken: token, nonce: nonce, authorizationCode: code, server: url)
+                        identityToken: apple.identityToken, nonce: nonce,
+                        authorizationCode: apple.authorizationCode, server: url)
                 } catch {
                     problem = error.localizedDescription
                 }
@@ -274,31 +262,9 @@ private struct SignInView: View {
         }
     }
 
-    private static func randomNonce() -> String {
-        var bytes = [UInt8](repeating: 0, count: 32)
-        _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
-        return bytes.map { String(format: "%02x", $0) }.joined()
-    }
-
-    private static func sha256(_ text: String) -> String {
-        SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
-    }
-
     private func reset() {
         waiting?.cancel()
         started = nil
         problem = nil
-    }
-}
-
-private enum ServerChoice: String, CaseIterable, Identifiable {
-    case production, staging, custom
-    var id: Self { self }
-    var label: String {
-        switch self {
-        case .production: "Production"
-        case .staging: "Staging"
-        case .custom: "Other"
-        }
     }
 }

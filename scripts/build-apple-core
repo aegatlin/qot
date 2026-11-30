@@ -4,8 +4,8 @@
 # QotKit Swift package expects them. Outputs are gitignored; rerun after any
 # change to core/ or core_ffi/.
 #
-#   scripts/build-apple-core            # debug, all slices
-#   scripts/build-apple-core --release
+#   scripts/build-apple-core            # debug: iPhone, simulator, this Mac
+#   scripts/build-apple-core --release  # also Intel Macs, for a universal Mac app
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -18,8 +18,13 @@ if [[ "${1:-}" == "--release" ]]; then
   cargo_flags=(--release)
 fi
 
-# iPhone, the iPhone simulator, and the Mac (for `swift test` on the host).
+# iPhone, the iPhone simulator, and the Mac (the Mac app, and `swift test` on
+# the host). A release also builds for Intel Macs, which macOS 26 still runs
+# on: Xcode archives the Mac app for both. Debug builds only this Mac's.
 targets=(aarch64-apple-ios aarch64-apple-ios-sim aarch64-apple-darwin)
+if [[ "$profile" == release ]]; then
+  targets+=(x86_64-apple-darwin)
+fi
 
 for t in "${targets[@]}"; do
   cargo build -p qot_ffi --lib ${cargo_flags[@]+"${cargo_flags[@]}"} --target "$t"
@@ -41,9 +46,18 @@ cp "$gen/qot_ffiFFI.modulemap" "$headers/module.modulemap"
 
 xcf="$kit/QotFFI.xcframework"
 rm -rf "$xcf"
+# One library per platform; the Mac's holds both architectures in a release.
+mac="target/aarch64-apple-darwin/$profile/libqot_ffi.a"
+if [[ "$profile" == release ]]; then
+  mkdir -p target/apple-universal
+  lipo -create "$mac" "target/x86_64-apple-darwin/$profile/libqot_ffi.a" \
+    -output target/apple-universal/libqot_ffi.a
+  mac=target/apple-universal/libqot_ffi.a
+fi
 args=()
-for t in "${targets[@]}"; do
-  args+=(-library "target/$t/$profile/libqot_ffi.a" -headers "$headers")
+for lib in "target/aarch64-apple-ios/$profile/libqot_ffi.a" \
+  "target/aarch64-apple-ios-sim/$profile/libqot_ffi.a" "$mac"; do
+  args+=(-library "$lib" -headers "$headers")
 done
 xcodebuild -create-xcframework "${args[@]}" -output "$xcf" >/dev/null
 

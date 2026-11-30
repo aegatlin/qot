@@ -54,3 +54,4 @@ was considered and turned down.
 | 2026-11-19 | [The app icon: two bubbles on ink](2026-11-19-app-icon-design.md) | decided |
 | 2026-11-20 | [Cloud transcription, and the paid tier it starts](2026-11-20-paid-transcription.md) | direction decided (answer 1 superseded in part, same day); details proposed |
 | 2026-11-20 | [Pipelines first: the server may read and edit notes](2026-11-20-pipelines-before-encryption.md) | direction decided; build proposed |
+| 2026-11-30 | [The Mac app, how it ships, and other desktops](2026-11-30-mac-app-and-desktop-distribution.md) | decided |

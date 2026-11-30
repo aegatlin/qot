@@ -12,6 +12,7 @@
 		6D666489B0B1BBEB075D8695 /* QotWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 940111B4A2BD86994BCBECF0 /* QotWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A05820175ED00F92657876F6 /* QotKit in Frameworks */ = {isa = PBXBuildFile; productRef = 9840E352DDED32FB8BE7EDC0 /* QotKit */; };
 		B26137A50D26D161345CC03F /* QotWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BF0FCBC55BE575FC208E4735 /* QotWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C0AA000530BDCE5A008867CD /* QotKit in Frameworks */ = {isa = PBXBuildFile; productRef = C0AA000430BDCE5A008867CD /* QotKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -79,6 +80,7 @@
 		4D6E54890EBA80738E4FEEDC /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 		940111B4A2BD86994BCBECF0 /* QotWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = QotWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		BF0FCBC55BE575FC208E4735 /* QotWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = QotWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C02886FE30BDCE5A008867CD /* qot.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = qot.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D1BFE85CAE4993F3B99FC6C0 /* QotWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = QotWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E4A5389EACA24E15800570C1 /* Qot.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Qot.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -105,6 +107,20 @@
 			);
 			target = 74B51C36C093717AD465A2A0 /* Qot */;
 		};
+		C0AA000230BDCE5A008867CD /* Exceptions for "Mac" folder in "QotMac" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = C02886FD30BDCE5A008867CD /* QotMac */;
+		};
+		C0AA000330BDCE5A008867CD /* Exceptions for "Shared" folder in "QotMac" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				MemoRecording.swift,
+			);
+			target = C02886FD30BDCE5A008867CD /* QotMac */;
+		};
 		EEB8D655747E2688B84EE3CD /* Exceptions for "WatchWidgets" folder in "QotWatchWidgets" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -117,6 +133,9 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		5B12AB13F60FF24CC386E908 /* Shared */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C0AA000330BDCE5A008867CD /* Exceptions for "Shared" folder in "QotMac" target */,
+			);
 			path = Shared;
 			sourceTree = "<group>";
 		};
@@ -142,6 +161,19 @@
 				47255AD3A67E5A300896D301 /* Exceptions for "Widgets" folder in "QotWidgets" target */,
 			);
 			path = Widgets;
+			sourceTree = "<group>";
+		};
+		C02886FF30BDCE5A008867CD /* Mac */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C0AA000230BDCE5A008867CD /* Exceptions for "Mac" folder in "QotMac" target */,
+			);
+			path = Mac;
+			sourceTree = "<group>";
+		};
+		C0AA000130BDCE5A008867CD /* Common */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Common;
 			sourceTree = "<group>";
 		};
 		EB1B0217BBE91D63DFDB7ECC /* WatchWidgets */ = {
@@ -171,6 +203,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C02886FB30BDCE5A008867CD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C0AA000530BDCE5A008867CD /* QotKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -186,7 +226,9 @@
 			isa = PBXGroup;
 			children = (
 				8DB1F2EF54F6BFF22690E1D6 /* App */,
+				C0AA000130BDCE5A008867CD /* Common */,
 				964D887E5ABD846892CCA9A5 /* Config */,
+				C02886FF30BDCE5A008867CD /* Mac */,
 				572429C52E5455A768FA6C4D /* Packages */,
 				5B12AB13F60FF24CC386E908 /* Shared */,
 				660845AF0484D5A53B99A815 /* Watch */,
@@ -211,6 +253,7 @@
 				D1BFE85CAE4993F3B99FC6C0 /* QotWatch.app */,
 				BF0FCBC55BE575FC208E4735 /* QotWatchWidgets.appex */,
 				940111B4A2BD86994BCBECF0 /* QotWidgets.appex */,
+				C02886FE30BDCE5A008867CD /* qot.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -237,6 +280,7 @@
 			fileSystemSynchronizedGroups = (
 				5B12AB13F60FF24CC386E908 /* Shared */,
 				8DB1F2EF54F6BFF22690E1D6 /* App */,
+				C0AA000130BDCE5A008867CD /* Common */,
 			);
 			name = Qot;
 			packageProductDependencies = (
@@ -290,6 +334,31 @@
 			productReference = D1BFE85CAE4993F3B99FC6C0 /* QotWatch.app */;
 			productType = "com.apple.product-type.application";
 		};
+		C02886FD30BDCE5A008867CD /* QotMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C028870830BDCE5B008867CD /* Build configuration list for PBXNativeTarget "QotMac" */;
+			buildPhases = (
+				C02886FA30BDCE5A008867CD /* Sources */,
+				C02886FB30BDCE5A008867CD /* Frameworks */,
+				C02886FC30BDCE5A008867CD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				5B12AB13F60FF24CC386E908 /* Shared */,
+				C02886FF30BDCE5A008867CD /* Mac */,
+				C0AA000130BDCE5A008867CD /* Common */,
+			);
+			name = QotMac;
+			packageProductDependencies = (
+				C0AA000430BDCE5A008867CD /* QotKit */,
+			);
+			productName = QotMac;
+			productReference = C02886FE30BDCE5A008867CD /* qot.app */;
+			productType = "com.apple.product-type.application";
+		};
 		CE3F1966188007206AFBC977 /* QotWidgets */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = F167985B1E1DDE363F7446D0 /* Build configuration list for PBXNativeTarget "QotWidgets" */;
@@ -321,6 +390,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 2720;
 				TargetAttributes = {
 					74B51C36C093717AD465A2A0 = {
@@ -334,6 +404,9 @@
 					B57BB1E8D25C6EEA9DB855C1 = {
 						DevelopmentTeam = H88537CLVC;
 						ProvisioningStyle = Automatic;
+					};
+					C02886FD30BDCE5A008867CD = {
+						CreatedOnToolsVersion = 27.2;
 					};
 					CE3F1966188007206AFBC977 = {
 						DevelopmentTeam = H88537CLVC;
@@ -362,6 +435,7 @@
 				CE3F1966188007206AFBC977 /* QotWidgets */,
 				B57BB1E8D25C6EEA9DB855C1 /* QotWatch */,
 				7661948927DFF3421CB0ADB4 /* QotWatchWidgets */,
+				C02886FD30BDCE5A008867CD /* QotMac */,
 			);
 		};
 /* End PBXProject section */
@@ -382,6 +456,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A1F50F4EFDB23731260DC4F8 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C02886FC30BDCE5A008867CD /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -413,6 +494,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		5F34E1358825909F4A11C0C8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C02886FA30BDCE5A008867CD /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -710,6 +798,60 @@
 			};
 			name = Debug;
 		};
+		C028870630BDCE5B008867CD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Mac/QotMac.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Mac/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = qot;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = llc.abstractsyntax.qot;
+				PRODUCT_MODULE_NAME = QotMac;
+				PRODUCT_NAME = qot;
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+			};
+			name = Debug;
+		};
+		C028870730BDCE5B008867CD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Mac/QotMac.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Mac/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = qot;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = llc.abstractsyntax.qot;
+				PRODUCT_MODULE_NAME = QotMac;
+				PRODUCT_NAME = qot;
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+			};
+			name = Release;
+		};
 		E0C5DBC7126846F3C2A49DB5 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -745,6 +887,15 @@
 			buildConfigurations = (
 				7D3AD49E13837B54B0473C2B /* Debug */,
 				3681B15E25DBA19786EDAC56 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C028870830BDCE5B008867CD /* Build configuration list for PBXNativeTarget "QotMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C028870630BDCE5B008867CD /* Debug */,
+				C028870730BDCE5B008867CD /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
@@ -791,6 +942,10 @@
 			productName = QotKit;
 		};
 		9840E352DDED32FB8BE7EDC0 /* QotKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = QotKit;
+		};
+		C0AA000430BDCE5A008867CD /* QotKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = QotKit;
 		};
