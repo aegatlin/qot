@@ -100,7 +100,10 @@ jobs:
           restore-keys: mix-${{ needs.versions.outputs.erlang }}-${{ needs.versions.outputs.elixir }}-
       - run: mix deps.get --check-locked
       - run: mix format --check-formatted
-      - run: mix compile --warnings-as-errors
+      # --force: the NIF (priv/native/, built when Qot.Core compiles) is
+      # not in the cache above, so with a restored _build nothing would
+      # rebuild it and every Qot.Core call would fail to load.
+      - run: mix compile --force --warnings-as-errors
       - run: mix test
 
   # The PWA's image (client_web/Dockerfile, built from the repo root).

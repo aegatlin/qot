@@ -44,7 +44,11 @@ private struct GeneralSettings: View {
                 Text("Opens a field to type a note from any app. Return saves it.")
             }
             Section {
-                Toggle("Open qot at login", isOn: Binding(get: { opensAtLogin }, set: setOpensAtLogin))
+                // A closure, not the method itself: Xcode 26.6's compiler
+                // crashes on the method reference here.
+                Toggle(
+                    "Open qot at login",
+                    isOn: Binding(get: { opensAtLogin }, set: { on in setOpensAtLogin(on) }))
                 if let loginProblem {
                     Text(loginProblem).foregroundStyle(.secondary)
                 }
