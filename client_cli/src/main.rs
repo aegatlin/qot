@@ -1,6 +1,7 @@
 mod api;
 mod credentials;
 mod edit;
+mod list;
 mod play;
 mod record;
 mod service;
@@ -29,6 +30,7 @@ const UPLOAD_SYNC: Duration = Duration::from_secs(120);
     qot get milk          # Create a new note (implicit)\n  \
     qot add buy eggs      # Create a new note (explicit)\n  \
     qot list              # Show all notes\n  \
+    qot show 2            # Show all of note #2\n  \
     qot edit 2            # Edit note #2 in $VISUAL / $EDITOR\n  \
     qot record            # Record a voice memo (Enter stops)\n  \
     qot play 2            # Play note #2's recording\n  \
@@ -58,9 +60,18 @@ enum Commands {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         content: Vec<String>,
     },
-    /// List all notes with their indices
+    /// List all notes with their indices (long ones cut short on a terminal)
     #[command(visible_alias = "l")]
-    List,
+    List {
+        /// Show every note whole instead of a few lines of a long one
+        #[arg(long)]
+        full: bool,
+    },
+    /// Show all of one note (piped: its text exactly)
+    Show {
+        /// The index number shown in 'qot list' (e.g., 1, 2, 3)
+        index: usize,
+    },
     /// Edit a note in $VISUAL or $EDITOR (default vi)
     #[command(visible_alias = "e")]
     Edit {
@@ -126,10 +137,11 @@ fn main() {
 
     match cli.command {
         Some(Commands::Add { content }) => add(&mut notes, &content),
-        Some(Commands::List) => {
+        Some(Commands::List { full }) => {
             quick_sync(&mut notes);
-            list_notes(&mut notes);
+            list_notes(&mut notes, full);
         }
+        Some(Commands::Show { index }) => show_note(&notes, index),
         Some(Commands::Edit { index }) => edit_note(&mut notes, index),
         Some(Commands::Record {
             transcribe,
@@ -184,15 +196,37 @@ fn add(notes: &mut NoteService, words: &[String]) {
     quick_sync(notes);
 }
 
-fn list_notes(notes: &mut NoteService) {
+/// The terminal the output goes to, if it is one: what decides whether
+/// notes are wrapped, cut to a preview and dimmed (`list.rs`).
+fn screen() -> Option<list::Screen> {
+    use std::io::IsTerminal;
+    list::screen(
+        std::io::stdout().is_terminal(),
+        terminal_size::terminal_size().map(|(width, _)| usize::from(width.0)),
+        std::env::var("NO_COLOR").ok(),
+        std::env::var("TERM").ok(),
+    )
+}
+
+fn list_notes(notes: &mut NoteService, full: bool) {
     match notes.list() {
         Ok(list) if list.is_empty() => println!("No notes yet. Create one with: qot get milk"),
         Ok(list) => {
-            for (i, note) in list.iter().enumerate() {
-                println!("{}. {}", i + 1, note.line());
+            for line in list::list(&list, screen().as_ref(), full) {
+                println!("{line}");
             }
         }
         Err(e) => fail(&format!("Error listing notes: {e}")),
+    }
+}
+
+/// `qot show`: all of one note, which `qot list` may have cut short.
+fn show_note(notes: &NoteService, index: usize) {
+    let note = notes
+        .show(index)
+        .unwrap_or_else(|e| fail(&format!("Error showing note: {e}")));
+    for line in list::show(&note, screen().as_ref()) {
+        println!("{line}");
     }
 }
 

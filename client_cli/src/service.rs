@@ -24,18 +24,25 @@ pub struct Note {
 }
 
 impl Note {
-    /// The note on one line of output: a marker for each attachment, which
-    /// a terminal can't show (`[audio 0:42]`), then the text.
-    pub fn line(&self) -> String {
-        let mut parts: Vec<String> = self
+    /// A marker for each attachment, which a terminal can't show:
+    /// `[audio 0:42]`. Empty when the note has none.
+    pub fn markers(&self) -> String {
+        let markers: Vec<String> = self
             .attachments
             .iter()
             .map(|a| format!("[{}]", a.label()))
             .collect();
-        if !self.content.is_empty() {
-            parts.push(self.content.clone());
+        markers.join(" ")
+    }
+
+    /// The note as one piece of output: its markers, then the text.
+    pub fn line(&self) -> String {
+        let markers = self.markers();
+        match (markers.is_empty(), self.content.is_empty()) {
+            (true, _) => self.content.clone(),
+            (false, true) => markers,
+            (false, false) => format!("{markers} {}", self.content),
         }
-        parts.join(" ")
     }
 }
 
@@ -426,6 +433,11 @@ impl NoteService {
         self.save(&deleted)?;
         self.sweep_blobs()?;
         Ok(view(&note).line())
+    }
+
+    /// What `qot show` shows of the note at `index`.
+    pub fn show(&self, index: usize) -> Result<Note, String> {
+        Ok(view(&self.live_note(index)?))
     }
 
     /// The live note at `index` as `qot list` numbers them (from 1).

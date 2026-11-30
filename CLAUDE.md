@@ -316,6 +316,18 @@ the rules the CLI is tested with:
   `qot delete`'s job) unless the note has an attachment, which is then
   kept without text; a failing editor leaves the note alone. Rules in
   `edit.rs` (pure), tests in `tests/edit_test.rs`.
+- `qot list` (alias `l`) is laid out for a terminal: each note
+  word-wrapped under its right-aligned number (to the window's width, 100
+  columns at most), and a note longer than 4 lines on screen (a memo's
+  transcript) cut to 3 plus `… 597 more words (qot show 14)`; attachment
+  markers and that line are dimmed (not with `$NO_COLOR` or `TERM=dumb`).
+  `qot list --full` cuts nothing. `qot show <n>` prints all of one note,
+  wrapped, under a line of its markers. **Piped or redirected, nothing is
+  wrapped, cut or coloured**: `list` prints `N. <markers> <text>` as it
+  always did, and `show` prints the note's text exactly (`qot show 3 |
+  pbcopy`). Rules in `list.rs` (pure, unit-tested there, since tests see
+  a pipe), piped output in `tests/list_test.rs`. What `edit`, `delete`,
+  `record` and `play` print of a note is still its whole text.
 - `qot web` (alias `w`) opens the web app: the `app_url` the server gave
   at sign-in (kept in `credentials.json`), else the known app for qot's
   own servers (production, staging, local), signed out included; another
@@ -351,7 +363,7 @@ the rules the CLI is tested with:
   is `pending` meanwhile; a refusal (no paid plan, allowance used, a
   server that doesn't transcribe) is printed as `(no text: …)` and marks
   it done, the memo kept.
-  A note's line (`qot list`, and what `edit` and `delete` print) starts
+  A note's line (`qot list`, `qot show`, and what `edit` and `delete` print) starts
   with a marker per attachment, `[audio 0:42]`, from the core's `label()`,
   so kinds it doesn't know show too. Deleting a note that has a recording
   sends `deleted_blobs` with the push (`tests/attachments_test.rs`).
