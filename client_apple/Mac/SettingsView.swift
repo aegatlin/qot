@@ -1,4 +1,3 @@
-import AuthenticationServices
 import QotKit
 import ServiceManagement
 import SwiftUI
@@ -20,7 +19,7 @@ struct SettingsView: View {
                 if let session = model.session {
                     SignedInSettings(model: model, session: session)
                 } else {
-                    SignInSettings(model: model)
+                    SignInForm(model: model)
                 }
             }
         }
@@ -167,148 +166,5 @@ private struct NotesFile: FileDocument {
 
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
         FileWrapper(regularFileWithContents: data)
-    }
-}
-
-/// Sign in with Apple, or the email device sign-in (email, then the code to
-/// type on the emailed page; waits for approval).
-private struct SignInSettings: View {
-    let model: AppModel
-    @State private var email = ""
-    @State private var server = ServerChoice.production
-    @State private var customServer = "http://localhost:4000"
-    @State private var started: DeviceStart?
-    @State private var working = false
-    @State private var problem: String?
-    @State private var waiting: Task<Void, Never>?
-    /// The raw nonce of the Apple request in flight; Apple gets its SHA-256.
-    @State private var nonce = ""
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        Form {
-            if let started {
-                Section {
-                    Text(started.userCode)
-                        .font(.system(.largeTitle, design: .monospaced).weight(.semibold))
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
-                    HStack {
-                        ProgressView().controlSize(.small)
-                        Text("Waiting for you to type the code…").foregroundStyle(.secondary)
-                    }
-                } header: {
-                    Text("Your code")
-                } footer: {
-                    Text(
-                        "We emailed a sign-in link to \(email). Open it and type this code there. The code is never in the email."
-                    )
-                }
-                Section {
-                    Button("Start Over", role: .cancel, action: reset)
-                }
-            } else {
-                Section {
-                    SignInWithAppleButton(.signIn, onRequest: appleRequest, onCompletion: appleDone)
-                        .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
-                        .frame(height: 32)
-                        .disabled(working)
-                } footer: {
-                    Text(
-                        "To use qot on your other devices, share your email with qot rather than hiding it: every device signs in with that email."
-                    )
-                }
-                Section {
-                    TextField("Email", text: $email, prompt: Text(verbatim: "you@example.com"))
-                        .textContentType(.emailAddress)
-                        .autocorrectionDisabled()
-                        .onSubmit(start)
-                    Button(working ? "Sending…" : "Email Me a Sign-In Link", action: start)
-                        .disabled(working || !email.contains("@"))
-                } header: {
-                    Text("Or use your email")
-                } footer: {
-                    Text("We email you a link to approve this Mac.")
-                }
-                Section {
-                    Picker("Server", selection: $server) {
-                        ForEach(ServerChoice.allCases) { Text($0.label).tag($0) }
-                    }
-                    if server == .custom {
-                        TextField("URL", text: $customServer, prompt: Text(verbatim: "http://localhost:4000"))
-                            .autocorrectionDisabled()
-                    }
-                }
-            }
-            if let problem {
-                Section { Text(problem).foregroundStyle(.red) }
-            }
-        }
-        .onDisappear { waiting?.cancel() }
-    }
-
-    private var serverURL: URL? { server.url(custom: customServer) }
-
-    private func start() {
-        guard let url = serverURL, email.contains("@") else { return }
-        working = true
-        problem = nil
-        Task {
-            defer { working = false }
-            do {
-                let start = try await model.startSignIn(email: email, server: url)
-                started = start
-                waiting = Task {
-                    do {
-                        try await model.finishSignIn(start, server: url)
-                    } catch is CancellationError {
-                    } catch {
-                        problem = error.localizedDescription
-                        started = nil
-                    }
-                }
-            } catch {
-                problem = error.localizedDescription
-            }
-        }
-    }
-
-    private func appleRequest(_ request: ASAuthorizationAppleIDRequest) {
-        nonce = AppleSignIn.randomNonce()
-        request.requestedScopes = [.email]
-        request.nonce = AppleSignIn.sha256(nonce)
-    }
-
-    private func appleDone(_ result: Result<ASAuthorization, Error>) {
-        problem = nil
-        switch result {
-        case .failure(let error as ASAuthorizationError) where error.code == .canceled:
-            return
-        case .failure(let error):
-            problem = error.localizedDescription
-        case .success(let authorization):
-            guard let apple = AppleSignIn.token(from: authorization), let url = serverURL else {
-                problem = "Apple didn't return a sign-in token. Try again."
-                return
-            }
-            working = true
-            Task {
-                defer { working = false }
-                do {
-                    try await model.signInWithApple(
-                        identityToken: apple.identityToken, nonce: nonce,
-                        authorizationCode: apple.authorizationCode, server: url)
-                } catch {
-                    problem = error.localizedDescription
-                }
-            }
-        }
-    }
-
-    private func reset() {
-        waiting?.cancel()
-        started = nil
-        problem = nil
     }
 }

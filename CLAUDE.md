@@ -597,8 +597,14 @@ the rules the CLI is tested with:
     (`KeyComboTests`), kept in the app's `UserDefaults`.
   - `SettingsView`: the shortcut and "Open qot at login" (`SMAppService`);
     the account (Sign in with Apple, the email sign-in, sync, export, sign
-    out, delete account). Signed out, a "Sign In…" link under the note list
-    opens Settings on the Account tab.
+    out, delete account).
+  - `SignInView`: signing in is never required and never hidden. Signed
+    out with no notes, the window's right side is `WelcomeView` (Sign in
+    with Apple against production, "Use Email Instead…"); `AccountRow`
+    under the note list always shows the account and sync status, or
+    "Sign In". Both open `SignInSheet`; signed in, the row opens Settings
+    on the Account tab. The form (`SignInForm`) is the one Settings shows.
+    No prompt at launch and no banner for someone who stays signed out.
   - `MacShortcuts`: `AddNoteIntent`, and `OpenCaptureIntent`, which opens
     the panel. No widgets, Services entry or share extension yet (#120).
 

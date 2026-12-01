@@ -13,6 +13,8 @@ struct MainView: View {
     /// opened, not when a new note gets its id, so typing isn't interrupted.
     @State private var editing: Editing?
     @State private var query = ""
+    @State private var signingIn = false
+    @Environment(\.openSettings) private var openSettings
 
     private struct Editing: Equatable {
         let key = UUID()
@@ -29,6 +31,8 @@ struct MainView: View {
                     selection = created
                 }
                 .id(editing.key)
+            } else if model.session == nil, model.notes.isEmpty {
+                WelcomeView(model: model) { signingIn = true }
             } else {
                 ContentUnavailableView {
                     Label(model.notes.isEmpty ? "No Notes" : "No Note Selected", systemImage: "note.text")
@@ -44,6 +48,7 @@ struct MainView: View {
                     .help("New Note (⌘N)")
             }
         }
+        .sheet(isPresented: $signingIn) { SignInSheet(model: model) }
         .onAppear(perform: follow)
         .onChange(of: navigation.pending) { follow() }
         .onChange(of: model.notes) {
@@ -88,7 +93,12 @@ struct MainView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            SidebarStatus(model: model, navigation: navigation)
+            AccountRow(model: model) {
+                signingIn = true
+            } openAccount: {
+                navigation.settingsTab = .account
+                openSettings()
+            }
         }
     }
 
@@ -119,49 +129,6 @@ struct MainView: View {
         case .compose: compose()
         case .note(let id): open(id)
         }
-    }
-}
-
-/// Under the list: how many notes, and whether they've reached the server.
-struct SidebarStatus: View {
-    let model: AppModel
-    let navigation: MacNavigation
-    @Environment(\.openSettings) private var openSettings
-
-    var body: some View {
-        VStack(spacing: 4) {
-            Text([count, detail].compactMap { $0 }.joined(separator: " · "))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            // Signed out, the way in is here and not only in Settings.
-            if model.session == nil {
-                Button("Sign In…") {
-                    navigation.settingsTab = .account
-                    openSettings()
-                }
-                .buttonStyle(.link)
-                .font(.caption)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 6)
-    }
-
-    private var count: String {
-        model.notes.count == 1 ? "1 Note" : "\(model.notes.count) Notes"
-    }
-
-    private var detail: String? {
-        if model.session == nil {
-            return "On this Mac only"
-        } else if model.syncProblem != nil {
-            return "Not synced"
-        } else if model.syncing {
-            return "Syncing…"
-        } else if model.unsynced > 0 {
-            return "\(model.unsynced) not synced yet"
-        }
-        return nil
     }
 }
 
